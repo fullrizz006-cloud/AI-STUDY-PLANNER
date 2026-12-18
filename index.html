@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StudyGrid – Smart Study Planner</title>
+<meta name="claude:search" content="A smart study timetable planner for school students. You enter your class, subjects, free hours, sleep, school, meal times, holidays and other work, and it builds a day-by-day schedule. It looks like a clean notebook-style planner with colour-coded blocks. Also called a study schedule maker or timetable generator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f8;--surface:#fff;--ink:#16223b;--mute:#5b6783;--line:#d5dcea;--brand:#2b4fd8;--brand-ink:#fff;--err:#b42318;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--surface:#172036;--ink:#e8edf8;--mute:#9aa7c4;--line:#2a3654;--brand:#7a98ff;--brand-ink:#0e1424;--err:#ff8a7a}}
+:root[data-theme="dark"]{--bg:#0e1424;--surface:#172036;--ink:#e8edf8;--mute:#9aa7c4;--line:#2a3654;--brand:#7a98ff;--brand-ink:#0e1424;--err:#ff8a7a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;
+background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 32px;background-attachment:local}
+h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+header{margin-bottom:22px}
+h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.02em}
+header p{color:var(--mute);margin:8px 0 0;max-width:56ch}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-size:1.05rem;padding:0;margin-bottom:8px}
+label{display:block;font-size:.86rem;color:var(--mute);margin-bottom:10px}
+input,select{width:100%;margin-top:3px;padding:9px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.srow{display:grid;grid-template-columns:1fr 100px;gap:6px 8px;margin-bottom:12px}.srow label{grid-column:1/-1;margin:0;font-size:.8rem}
+.srow input,.srow select{margin:0}
+.wrow{display:grid;grid-template-columns:1fr 92px 64px 30px;gap:6px;margin-bottom:6px}
+.wrow input{margin:0;padding:8px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{margin:0}
+.chips input{position:absolute;opacity:0;width:0}
+.chips span{display:inline-block;padding:6px 11px;border:1px solid var(--line);border-radius:99px;cursor:pointer;color:var(--ink);font-size:.88rem;user-select:none}
+.chips input:checked+span{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.chips input:focus-visible+span{outline:3px solid var(--brand)}
+button{font:inherit;cursor:pointer;border-radius:6px}
+.go{width:100%;padding:13px;border:0;background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:1.02rem}
+.ghost{background:none;border:1px dashed var(--line);color:var(--mute);padding:6px 10px;font-size:.85rem}
+.x{background:none;border:0;color:var(--mute);font-size:1.1rem}
+#err{color:var(--err);font-size:.9rem;margin:10px 0 0;min-height:1em}
+.empty{color:var(--mute);padding:30px 6px;text-align:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 14px;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tabs button.hol::after{content:" ☀"}
+.meta{color:var(--mute);font-size:.9rem;margin:0 0 12px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:9px 12px;margin-bottom:5px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface));border-radius:0 6px 6px 0}
+.tl .t{font-size:.82rem;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl b{font-weight:700}.tl small{color:var(--mute);margin-left:6px}
+@media(max-width:480px){.tl li{grid-template-columns:1fr;gap:0}}
+.sum{margin-top:22px}
+.bar{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+.bar i{display:block;height:12px;border-radius:3px;background:var(--c)}
+.tip{margin-top:16px;padding:12px;border:1px dashed var(--line);border-radius:6px;font-size:.9rem;color:var(--mute)}
+@media print{body{background:#fff;color:#000}.card.form,.tabs{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>StudyGrid</h1>
+<p>Tell it about your day. It builds a timetable around school, meals, sleep and your other work, then fills the gaps with study sessions.</p>
+</header>
+<div class="grid">
+<div class="card form">
+<fieldset><legend>About you</legend>
+<div class="row2">
+<label>Class
+<select id="cls"></select></label>
+<label>Number of subjects
+<input id="nsub" type="number" min="1" max="10" value="5"></label>
+</div>
+<div id="subs"></div>
+</fieldset>
+<fieldset><legend>Your day</legend>
+<div class="row2">
+<label>Wake-up time<input id="wake" type="time" value="06:00"></label>
+<label>Sleep hours<input id="sleep" type="number" min="4" max="12" step="0.5" value="8"></label>
+<label>Free hours for study per day<input id="free" type="number" min="1" max="10" step="0.5" value="3"></label>
+<label>Study can start from<input id="from" type="time" value="17:00"></label>
+</div>
+</fieldset>
+<fieldset><legend>School and meals</legend>
+<div class="row2">
+<label>School starts<input id="ss" type="time" value="08:30"></label>
+<label>School ends<input id="se" type="time" value="15:30"></label>
+<label>Breakfast<input id="bf" type="time" value="07:30"></label>
+<label>Lunch<input id="ln" type="time" value="13:00"></label>
+<label>Dinner<input id="dn" type="time" value="20:00"></label>
+</div>
+</fieldset>
+<fieldset><legend>Holidays in a week</legend>
+<div class="chips" id="hol"></div>
+</fieldset>
+<fieldset><legend>Other work (tuition, sports, chores)</legend>
+<div id="works"></div>
+<button class="ghost" id="addw" type="button">Add other work</button>
+</fieldset>
+<button class="go" id="gen" type="button">Make my timetable</button>
+<p id="err" role="alert"></p>
+</div>
+<div class="card" id="out"><div class="empty">Fill in the form and press “Make my timetable”.</div></div>
+</div>
+</div>
+<script>
+var DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+var PAL=["#2b6cf0","#e0562f","#16a37f","#b04fd6","#d49a00","#e0407a","#0f9cc4","#6b8e23","#8a5cf5","#c2410c"];
+var $=function(i){return document.getElementById(i)};
+var cls=$("cls");
+for(var c=1;c<=12;c++){var o=document.createElement("option");o.value=c;o.textContent="Class "+c;if(c===9)o.selected=true;cls.appendChild(o)}
+var defaults=["Maths","Science","English","Social","Language","Computer","Art","PE","Hindi","Tamil"];
+function buildSubs(){
+  var n=Math.max(1,Math.min(10,parseInt($("nsub").value)||1)),box=$("subs"),old=[];
+  box.querySelectorAll(".srow").forEach(function(r){old.push([r.children[0].value,r.children[1].value,r.querySelector("input[type=date]").value])});
+  box.innerHTML="";
+  for(var i=0;i<n;i++){
+    var r=document.createElement("div");r.className="srow";
+    r.innerHTML='<input aria-label="Subject '+(i+1)+' name" placeholder="Subject '+(i+1)+'"><select aria-label="Difficulty"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select><label>Exam date (optional)<input type="date" aria-label="Exam date"></label>';
+    r.children[0].value=old[i]?old[i][0]:(defaults[i]||"");
+    if(old[i]){r.children[1].value=old[i][1];r.querySelector("input[type=date]").value=old[i][2]}
+    box.appendChild(r);
+  }
+}
+$("nsub").addEventListener("input",buildSubs);buildSubs();
+DAYS.forEach(function(d,i){
+  var l=document.createElement("label");
+  l.innerHTML='<input type="checkbox" value="'+i+'"'+(i>=5?" checked":"")+'><span>'+d.slice(0,3)+'</span>';
+  $("hol").appendChild(l);
+});
+function addWork(n,t,m){
+  var r=document.createElement("div");r.className="wrow";
+  r.innerHTML='<input aria-label="Work name" placeholder="e.g. Tuition" value="'+(n||"")+'"><input aria-label="Start time" type="time" value="'+(t||"18:00")+'"><input aria-label="Minutes" type="number" min="10" step="5" value="'+(m||60)+'"><button class="x" type="button" aria-label="Remove">×</button>';
+  r.querySelector("button").onclick=function(){r.remove()};
+  $("works").appendChild(r);
+}
+$("addw").onclick=function(){addWork()};
+addWork("Tuition","18:00",60);
+
+function t2m(s){var p=s.split(":");return (+p[0])*60+(+p[1])}
+function examDate(v){if(!v)return null;var p=v.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function fmt(m){m=((Math.round(m))%1440+1440)%1440;var h=Math.floor(m/60),mm=m%60,ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+(mm<10?"0":"")+mm+" "+ap}
+function dur(m){var h=Math.floor(m/60),r=m%60;return (h?h+" h ":"")+(r?r+" min":"")||"0 min"}
+
+var plan=null,active=0;
+
+function generate(){
+  var err=$("err");err.textContent="";
+  var wake=t2m($("wake").value),sleepH=parseFloat($("sleep").value),freeH=parseFloat($("free").value);
+  var grade=+cls.value;
+  if(isNaN(sleepH)||sleepH<4||sleepH>12){err.textContent="Enter sleep hours between 4 and 12.";return}
+  if(isNaN(freeH)||freeH<=0){err.textContent="Enter free study hours (more than 0).";return}
+  if(isNaN(wake)||!$("ss").value||!$("se").value||!$("bf").value||!$("ln").value||!$("dn").value||!$("from").value){err.textContent="Please fill in all the time fields.";return}
+  var subs=[];
+  $("subs").querySelectorAll(".srow").forEach(function(r,i){subs.push({name:r.children[0].value.trim()||("Subject "+(i+1)),w:+r.children[1].value,min:0,c:PAL[i%PAL.length],exam:examDate(r.querySelector("input[type=date]").value)})});
+  var hols=[];$("hol").querySelectorAll("input").forEach(function(x){if(x.checked)hols.push(+x.value)});
+  if(hols.length>6){err.textContent="At least one day must be a school day.";return}
+  var works=[];$("works").querySelectorAll(".wrow").forEach(function(r){
+    var m=parseInt(r.children[2].value);if(r.children[1].value&&m>0)works.push({n:r.children[0].value.trim()||"Other work",s:t2m(r.children[1].value),m:m})});
+  var sess=grade<=5?25:grade<=8?35:grade<=10?45:50;
+  var dayLen=1440-Math.round(sleepH*60);
+  var off=function(t){return ((t-wake)%1440+1440)%1440};
+  var warns=[],last=null;
+  var today=new Date();today.setHours(0,0,0,0);
+  plan=[0,1,2,3,4,5,6].map(function(n){
+    var dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()+n),di=(dt.getDay()+6)%7,name=DAYS[di];
+    var hol=hols.indexOf(di)>-1,B=[],exToday=[];
+    subs.forEach(function(s){s.dw=s.w;s.off=false;if(s.exam){var left=Math.round((s.exam-dt)/864e5);if(left<0)s.off=true;else if(left===0){s.off=true;exToday.push(s.name)}else s.dw=s.w*(left<=3?4:left<=7?3:left<=14?2:1.5)}});
+    if(subs.every(function(s){return s.off}))subs.forEach(function(s){s.off=false});
+    var add=function(s,m,label,type,c,must){
+      if(s<0||s+m>dayLen){if(must)warns.push(label+" falls outside your waking hours on "+name+".");return false}
+      for(var i=0;i<B.length;i++){if(s<B[i].e&&s+m>B[i].s){if(must)warns.push(label+" overlaps with "+B[i].l+" on "+name+" and was skipped.");return false}}
+      B.push({s:s,e:s+m,l:label,type:type,c:c});return true};
+    add(0,30,"Wake up and get ready","base","#7a869f");
+    if(!hol){var a=off(t2m($("ss").value)),b=off(t2m($("se").value));
+      if(b>a){add(a,b-a,"School","school","#4b5b7a",true);add(b,30,"Rest and snack","base","#7a869f")}}
+    add(off(t2m($("bf").value)),30,"Breakfast","meal","#d98e04");
+    if(!add(off(t2m($("ln").value)),40,"Lunch","meal","#d98e04")&&hol){}
+    add(off(t2m($("dn").value)),40,"Dinner","meal","#d98e04");
+    works.forEach(function(w){add(off(w.s),w.m,w.n,"work","#9b51c8",true)});
+    add(dayLen-30,30,"Wind down, no screens","base","#7a869f");
+    B.sort(function(x,y){return x.s-y.s});
+    // gaps
+    var gaps=[],cur=0,minS=hol?30:off(t2m($("from").value));
+    B.concat([{s:dayLen,e:dayLen}]).forEach(function(b){
+      var gs=Math.max(cur,hol?0:minS),ge=b.s;if(ge-gs>=15)gaps.push([gs,ge]);cur=Math.max(cur,b.e)});
+    var avail=gaps.reduce(function(t,g){return t+g[1]-g[0]},0);
+    var quota=hol?Math.min(freeH*90,avail*.75):Math.min(freeH*60,avail*.85);
+    var asked=quota;
+    gaps.forEach(function(g){
+      var pos=g[0];
+      while(g[1]-pos>=20&&quota>=15){
+        var len=Math.min(sess,quota,g[1]-pos);
+        var pick=null,best=1e9;
+        subs.forEach(function(s){if(s.off)return;var sc=s.min/s.dw;if(subs.length>1&&s===last)sc+=1e6;if(sc<best){best=sc;pick=s}});
+        pick.min+=len;last=pick;
+        B.push({s:pos,e:pos+len,l:pick.name,type:"study",c:pick.c,sub:pick});
+        pos+=len;quota-=len;
+        if(quota>=20&&g[1]-pos>=30){B.push({s:pos,e:pos+10,l:"Short break",type:"break",c:"#12a58a"});pos+=10}
+      }
+      if(g[1]-pos>=15)B.push({s:pos,e:g[1],l:"Free time",type:"free",c:"#5c9e3a"});
+    });
+    B.push({s:dayLen,e:1440,l:"Sleep",type:"sleep",c:"#33415f"});
+    B.sort(function(x,y){return x.s-y.s});
+    var study=B.filter(function(x){return x.type==="study"}).reduce(function(t,x){return t+x.e-x.s},0);
+    return{name:name,dt:dt,ex:exToday,hol:hol,B:B,study:study,short:asked<freeH*(hol?90:60)-1};
+  });
+  plan.wake=wake;plan.subs=subs;plan.sess=sess;plan.warns=warns;plan.freeH=freeH;
+  active=Math.max(0,hols.length===7?0:0);
+  render();
+  $("out").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function render(){
+  var out=$("out");out.innerHTML="";
+  var tabs=document.createElement("div");tabs.className="tabs";tabs.setAttribute("role","tablist");
+  plan.forEach(function(d,i){
+    var b=document.createElement("button");b.type="button";b.textContent=d.name.slice(0,3)+" "+d.dt.getDate()+(d.ex.length?" 📝":"");
+    b.setAttribute("role","tab");b.setAttribute("aria-selected",i===active);if(d.hol)b.className="hol";
+    b.onclick=function(){active=i;render()};tabs.appendChild(b)});
+  out.appendChild(tabs);
+  var ex=plan.subs.filter(function(s){return s.exam&&s.exam>=plan[0].dt}).sort(function(a,b){return a.exam-b.exam});
+  if(ex.length){var ep=document.createElement("div");ep.className="tip";ep.style.margin="0 0 12px";ep.textContent="Upcoming exams: "+ex.map(function(s){var l=Math.round((s.exam-plan[0].dt)/864e5);return s.name+" on "+s.exam.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" ("+(l===0?"today":l+" days left")+")"}).join(", ")+".";out.appendChild(ep)}
+  var d=plan[active],h=document.createElement("div");
+  var tot=Math.round(d.study);
+  h.innerHTML='<h2>'+d.name+", "+d.dt.toLocaleDateString(undefined,{day:"numeric",month:"short"})+(d.hol?" · holiday":"")+'</h2><p class="meta">'+dur(tot)+' of study in '+plan.sess+'-minute sessions'+(d.short?'. Your free hours did not fully fit this day, so study was trimmed.':'')+'</p>';
+  out.appendChild(h);
+  if(d.ex.length){var eb=document.createElement("div");eb.className="tip";eb.style.margin="0 0 12px";eb.textContent="Exam today: "+d.ex.join(", ")+". Revise lightly and rest well.";out.appendChild(eb)}
+  var ul=document.createElement("ul");ul.className="tl";
+  d.B.forEach(function(b){
+    var li=document.createElement("li");li.style.setProperty("--c",b.c);
+    var m=b.e-b.s;
+    li.innerHTML='<span class="t">'+fmt(plan.wake+b.s)+' – '+fmt(plan.wake+b.e)+'</span><span><b></b><small>'+dur(m)+'</small></span>';
+    li.querySelector("b").textContent=b.type==="study"?"Study: "+b.l:b.l;
+    ul.appendChild(li)});
+  out.appendChild(ul);
+  var s=document.createElement("div");s.className="sum";
+  var wk=plan.reduce(function(t,x){return t+x.study},0);
+  s.innerHTML='<h3>Next 7 days: '+dur(Math.round(wk))+' of study</h3>';
+  var mx=Math.max.apply(null,plan.subs.map(function(x){return x.min}))||1;
+  plan.subs.forEach(function(x){
+    var r=document.createElement("div");r.className="bar";r.style.setProperty("--c",x.c);
+    r.innerHTML='<span></span><span><i style="width:'+Math.max(3,x.min/mx*100)+'%"></i></span><span>'+Math.round(x.min/6)/10+' h</span>';
+    r.children[0].textContent=x.name;s.appendChild(r)});
+  out.appendChild(s);
+  if(plan.warns.length){var w=document.createElement("div");w.className="tip";w.textContent="Heads up: "+plan.warns.filter(function(v,i,a){return a.indexOf(v)===i}).slice(0,4).join(" ");out.appendChild(w)}
+  var t=document.createElement("div");t.className="tip";
+  t.textContent="How it works: hard subjects get more time, the same subject is never repeated back to back, and session length follows your class (younger classes get shorter sessions). Holidays get longer study blocks plus free time. Subjects with exams coming up get extra time as the date gets closer, and the exam day itself is kept free of that subject.";
+  out.appendChild(t);
+}
+$("gen").onclick=generate;
+</script>
+</body>
+</html>
