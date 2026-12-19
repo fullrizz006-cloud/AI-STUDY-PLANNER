@@ -85,7 +85,7 @@ button{font:inherit;cursor:pointer;border-radius:6px}
 <label>Wake-up time<input id="wake" type="time" value="06:00"></label>
 <label>Sleep hours<input id="sleep" type="number" min="4" max="12" step="0.5" value="8"></label>
 <label>Free hours for study per day<input id="free" type="number" min="1" max="10" step="0.5" value="3"></label>
-<label>Study can start from<input id="from" type="time" value="17:00"></label>
+<label>Evening study can start from<input id="from" type="time" value="17:00"></label>
 </div>
 </fieldset>
 <fieldset><legend>School and meals</legend>
@@ -188,22 +188,27 @@ function generate(){
     add(dayLen-30,30,"Wind down, no screens","base","#7a869f");
     B.sort(function(x,y){return x.s-y.s});
     // gaps
-    var gaps=[],cur=0,minS=hol?30:off(t2m($("from").value));
+    var gaps=[],cur=0,minS=off(t2m($("from").value)),sb=B.filter(function(x){return x.type==="school"})[0],mDone=false;
     B.concat([{s:dayLen,e:dayLen}]).forEach(function(b){
-      var gs=Math.max(cur,hol?0:minS),ge=b.s;if(ge-gs>=15)gaps.push([gs,ge]);cur=Math.max(cur,b.e)});
+      var ge=b.s,gs;
+      if(hol)gs=cur;
+      else if(!sb)gs=Math.max(cur,minS);
+      else if(ge<=sb.s){if(!mDone&&ge-cur>=60){mDone=true;gaps.push([cur,ge,60])}cur=Math.max(cur,b.e);return}
+      else gs=Math.max(cur,minS);
+      if(ge-gs>=15)gaps.push([gs,ge]);cur=Math.max(cur,b.e)});
     var avail=gaps.reduce(function(t,g){return t+g[1]-g[0]},0);
     var quota=hol?Math.min(freeH*90,avail*.75):Math.min(freeH*60,avail*.85);
     var asked=quota;
     gaps.forEach(function(g){
-      var pos=g[0];
-      while(g[1]-pos>=20&&quota>=15){
-        var len=Math.min(sess,quota,g[1]-pos);
+      var pos=g[0],lim=g[2]||1e9,used=0;
+      while(g[1]-pos>=20&&quota>=15&&lim-used>=20){
+        var len=g[2]?Math.min(g[2],quota,g[1]-pos):Math.min(sess,quota,g[1]-pos);used+=len;
         var pick=null,best=1e9;
         subs.forEach(function(s){if(s.off)return;var sc=s.min/s.dw;if(subs.length>1&&s===last)sc+=1e6;if(sc<best){best=sc;pick=s}});
         pick.min+=len;last=pick;
         B.push({s:pos,e:pos+len,l:pick.name,type:"study",c:pick.c,sub:pick});
         pos+=len;quota-=len;
-        if(quota>=20&&g[1]-pos>=30){B.push({s:pos,e:pos+10,l:"Short break",type:"break",c:"#12a58a"});pos+=10}
+        if(quota>=20&&g[1]-pos>=30&&lim-used>=20){B.push({s:pos,e:pos+10,l:"Short break",type:"break",c:"#12a58a"});pos+=10}
       }
       if(g[1]-pos>=15)B.push({s:pos,e:g[1],l:"Free time",type:"free",c:"#5c9e3a"});
     });
@@ -252,7 +257,7 @@ function render(){
   out.appendChild(s);
   if(plan.warns.length){var w=document.createElement("div");w.className="tip";w.textContent="Heads up: "+plan.warns.filter(function(v,i,a){return a.indexOf(v)===i}).slice(0,4).join(" ");out.appendChild(w)}
   var t=document.createElement("div");t.className="tip";
-  t.textContent="How it works: hard subjects get more time, the same subject is never repeated back to back, and session length follows your class (younger classes get shorter sessions). Holidays get longer study blocks plus free time. Subjects with exams coming up get extra time as the date gets closer, and the exam day itself is kept free of that subject.";
+  t.textContent="How it works: hard subjects get more time, the same subject is never repeated back to back, and session length follows your class (younger classes get shorter sessions). Holidays get longer study blocks plus free time. If you have an hour or more free between getting ready and school, one hour of study is placed there. Subjects with exams coming up get extra time as the date gets closer, and the exam day itself is kept free of that subject.";
   out.appendChild(t);
 }
 $("gen").onclick=generate;
